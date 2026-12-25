@@ -114,6 +114,8 @@ header p{margin:4px 0 0;opacity:.85}
 .ch h3 a{color:var(--ink);text-decoration:none}
 .ch h3 a:hover{text-decoration:underline}
 .ch .pv{font-size:12px;color:var(--mute)}
+.site{display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:0 12px;border-radius:99px;background:var(--zone);color:var(--coi);font-size:13px;font-weight:600;text-decoration:none}
+.site:hover{text-decoration:underline}
 .hide{min-height:32px;padding:0 10px;font-size:13px;color:var(--mute)}
 .ver{padding:4px 16px 12px}
 .vrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:3px 0}
@@ -354,6 +356,13 @@ async function loadRepo(r){
   data[full]=d;
 }
 
+function siteUrl(r){
+  if(r.homepage&&/^https:\/\//.test(r.homepage))return r.homepage;
+  if(!r.has_pages)return null;
+  const o=r.owner.login.toLowerCase();
+  return r.name.toLowerCase()===o+'.github.io'?`https://${o}.github.io/`:`https://${o}.github.io/${r.name}/`;
+}
+
 function prNew(full,pr){return seen&&!(seen[full]||[]).includes(pr.id)}
 
 function runState(run){
@@ -372,7 +381,7 @@ function needsAttn(full){
 function card(r){
   const full=r.full_name,d=data[full];
   const isHidden=hidden.has(full);
-  const head=`<div class="ch"><div class="id">${iconHtml(r.name,d&&d.icon,'')}<div><h3><a href="${safeUrl(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3><div class="pv">${r.private?'private':'public'} · pushed ${esc(ago(r.pushed_at))}</div></div></div><button class="hide" data-hide="${esc(full)}">${isHidden?'Show':'Hide'}</button></div>`;
+  const head=`<div class="ch"><div class="id">${iconHtml(r.name,d&&d.icon,'')}<div><h3><a href="${safeUrl(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3><div class="pv">${r.private?'private':'public'} · pushed ${esc(ago(r.pushed_at))}</div>${siteUrl(r)?`<a class="site" href="${safeUrl(siteUrl(r))}" target="_blank" rel="noopener">Open site ↗</a>`:''}</div></div><button class="hide" data-hide="${esc(full)}">${isHidden?'Show':'Hide'}</button></div>`;
   if(!d)return `<article class="card">${head}<div class="ver"><div class="skel" style="height:90px"></div></div></article>`;
   if(d.err)return `<article class="card">${head}<div class="cerr">Couldn't load: ${esc(d.err)}</div></article>`;
 
